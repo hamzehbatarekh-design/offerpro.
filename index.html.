@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OffertPro – Skapa offerter enkelt</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#172033;font-family:Arial,sans-serif}
+header{background:#172b4d;color:white;padding:22px 7%}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#8eabff}
+.hero{padding:42px 7%;background:#203d70;color:white}
+.hero h1{font-size:38px;margin:0 0 10px}
+.hero p{color:#d8e2f5}
+main{max-width:1050px;margin:30px auto;padding:0 18px}
+.panel{background:white;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 4px 18px #172b4d0d}
+h2{margin-top:0;font-size:21px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid #dce1eb;border-radius:8px;font-size:15px}
+textarea{min-height:75px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #e8ebf1}
+th{font-size:12px;color:#667085}
+td input{min-width:55px;padding:9px}
+button{border:0;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer}
+.primary{background:#315bd6;color:white}
+.secondary{background:#edf1ff;color:#2849ae}
+.remove{background:#fff0f0;color:#bd3030;padding:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.totals{max-width:340px;margin:18px 0 0 auto}
+.totalrow{display:flex;justify-content:space-between;padding:8px 0}
+.grand{font-size:22px;font-weight:bold;border-top:2px solid #172b4d;padding-top:13px}
+footer{text-align:center;color:#667085;padding:25px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.hero h1{font-size:29px}.panel{padding:16px}table{font-size:12px}}
+@media print{
+body{background:white}
+header,.hero,.no-print,footer{display:none!important}
+main{margin:0;padding:0;max-width:none}
+.panel{box-shadow:none;border:0;padding:8px}
+input,textarea{border:0;padding:3px}
+.remove{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Offert<span>Pro.</span></div>
+</header>
+
+<section class="hero">
+ <h1>Skapa offerter enkelt.</h1>
+ <p>En smidig offertgenerator för hantverkare och småföretag.</p>
+</section>
+
+<main>
+ <section class="panel">
+  <h2>Företagsuppgifter</h2>
+  <div class="grid">
+   <div><label>Företagsnamn</label><input id="company" placeholder="Ditt företagsnamn"></div>
+   <div><label>Organisationsnummer</label><input id="org" placeholder="XXXXXX-XXXX"></div>
+   <div><label>E-post</label><input id="companyEmail" type="email" placeholder="foretag@email.se"></div>
+   <div><label>Telefon</label><input id="phone" placeholder="Telefonnummer"></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Kunduppgifter</h2>
+  <div class="grid">
+   <div><label>Kundens namn</label><input id="customer" placeholder="Kundens namn"></div>
+   <div><label>Kundens e-post</label><input id="customerEmail" type="email" placeholder="kund@email.se"></div>
+   <div><label>Offertnummer</label><input id="quoteNo" value="1001"></div>
+   <div><label>Giltig till</label><input id="valid" type="date"></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Arbete och produkter</h2>
+  <div style="overflow-x:auto">
+   <table>
+    <thead><tr>
+     <th>Beskrivning</th><th>Antal</th><th>Pris/st (kr)</th><th>Summa</th><th></th>
+    </tr></thead>
+    <tbody id="items">
+     <tr>
+      <td><input placeholder="Ex. Målningsarbete" class="desc"></td>
+      <td><input type="number" min="0" value="1" class="qty"></td>
+      <td><input type="number" min="0" value="0" class="price"></td>
+      <td class="lineTotal">0 kr</td>
+      <td><button class="remove no-print" onclick="removeRow(this)">×</button></td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="actions no-print">
+   <button class="secondary" onclick="addRow()">+ Lägg till rad</button>
+  </div>
+
+  <div class="totals">
+   <label>Moms (%)</label>
+   <input id="vat" type="number" min="0" max="100" value="25">
+   <div class="totalrow"><span>Summa exkl. moms</span><strong id="subtotal">0 kr</strong></div>
+   <div class="totalrow"><span>Moms</span><strong id="vatAmount">0 kr</strong></div>
+   <div class="totalrow grand"><span>Totalt</span><span id="grandTotal">0 kr</span></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Övrig information</h2>
+  <label>Beskrivning och villkor</label>
+  <textarea id="notes" placeholder="Beskriv arbetet, betalningsvillkor och övrig information..."></textarea>
+  <div class="actions no-print">
+   <button class="primary" onclick="window.print()">Skriv ut / Spara som PDF</button>
+   <button class="secondary" onclick="resetForm()">Rensa formuläret</button>
+  </div>
+ </section>
+ <p class="no-print" style="color:#667085;font-size:13px">OffertPro är en första testversion. Kontrollera alltid priser, moms och villkor innan du skickar en offert.</p>
+</main>
+
+<footer>© 2026 OffertPro · Enklare offerter för företag</footer>
+
+<script>
+const items=document.getElementById('items');
+
+function money(n){
+ return n.toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr';
+}
+
+function addRow(){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`
+ <td><input placeholder="Beskrivning" class="desc"></td>
+ <td><input type="number" min="0" value="1" class="qty"></td>
+ <td><input type="number" min="0" value="0" class="price"></td>
+ <td class="lineTotal">0 kr</td>
+ <td><button class="remove no-print" onclick="removeRow(this)">×</button></td>`;
+ items.appendChild(tr);
+}
+
+function removeRow(btn){
+ if(items.rows.length>1){
+  btn.closest('tr').remove();
+  calculate();
+ }
+}
+
+function calculate(){
+ let subtotal=0;
+ [...items.rows].forEach(row=>{
+  const qty=Math.max(0,Number(row.querySelector('.qty').value)||0);
+  const price=Math.max(0,Number(row.querySelector('.price').value)||0);
+  const total=qty*price;
+  subtotal+=total;
+  row.querySelector('.lineTotal').textContent=money(total);
+ });
+ const rate=Math.max(0,Number(document.getElementById('vat').value)||0);
+ const vat=subtotal*rate/100;
+ document.getElementById('subtotal').textContent=money(subtotal);
+ document.getElementById('vatAmount').textContent=money(vat);
+ document.getElementById('grandTotal').textContent=money(subtotal+vat);
+}
+
+items.addEventListener('input',calculate);
+document.getElementById('vat').addEventListener('input',calculate);
+
+function resetForm(){
+ if(confirm('Vill du rensa alla uppgifter?')){
+  document.querySelectorAll('input,textarea').forEach(el=>{
+   if(el.id==='quoteNo')el.value='1001';
+   else if(el.id==='vat')el.value='25';
+   else el.value='';
+  });
+  items.innerHTML=`
+  <tr>
+   <td><input placeholder="Ex. Målningsarbete" class="desc"></td>
+   <td><input type="number" min="0" value="1" class="qty"></td>
+   <td><input type="number" min="0" value="0" class="price"></td>
+   <td class="lineTotal">0 kr</td>
+   <td><button class="remove no-print" onclick="removeRow(this)">×</button></td>
+  </tr>`;
+  calculate();
+ }
+}
+
+calculate();
+</script>
+</body>
+</html>
